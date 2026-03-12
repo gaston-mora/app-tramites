@@ -6,10 +6,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        libcairo2-dev \
+        libffi-dev \
+        pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY apps/api /app/apps/api
 
-RUN python -m pip install --upgrade pip \
-    && pip install ./apps/api
+RUN pip install ./apps/api
 
 EXPOSE 8000
 
