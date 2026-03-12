@@ -1,0 +1,148 @@
+// DBML para https://dbdiagram.io
+// Basado en el proyecto "Sistema de Trámite Online: Solicitud de Certificado de Domicilio"
+
+Enum user_role {
+  citizen
+  reviewer
+  admin
+}
+
+Enum procedure_status {
+  draft
+  submitted
+  in_review
+  observed
+  approved
+  rejected
+}
+
+Enum document_kind {
+  dni_front
+  dni_back
+  proof_of_address
+  sworn_statement
+  other
+}
+
+Table users {
+  id uuid [pk]
+  full_name varchar [not null]
+  email varchar [not null, unique]
+  dni varchar(20) [not null, unique]
+  birth_date date
+  phone varchar(30)
+  password_hash varchar [not null]
+  role user_role [not null, default: 'citizen']
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table procedure_types {
+  id uuid [pk]
+  code varchar [not null, unique]
+  name varchar [not null, unique]
+  description text
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table procedure_type_requirements {
+  id uuid [pk]
+  procedure_type_id uuid [not null, ref: > procedure_types.id]
+  document_kind document_kind [not null]
+  label varchar [not null]
+  is_required boolean [not null, default: true]
+  max_files int [not null, default: 1]
+  created_at timestamp [not null]
+
+  indexes {
+    (procedure_type_id, document_kind) [unique]
+  }
+}
+
+Table procedures {
+  id uuid [pk]
+  tracking_code varchar [not null, unique]
+  citizen_id uuid [not null, ref: > users.id]
+  procedure_type_id uuid [not null, ref: > procedure_types.id]
+  assigned_reviewer_id uuid [ref: > users.id]
+  status procedure_status [not null, default: 'draft']
+
+  applicant_full_name varchar [not null]
+  applicant_dni varchar(20) [not null]
+  applicant_birth_date date [not null]
+  applicant_email varchar [not null]
+  applicant_phone varchar(30) [not null]
+
+  address_street varchar [not null]
+  address_number varchar [not null]
+  address_neighborhood varchar
+  address_city varchar [not null]
+  address_province varchar [not null]
+  address_postal_code varchar(20)
+  address_reference text
+
+  declaration_accepted boolean [not null, default: false]
+  rejection_reason text
+  submitted_at timestamp
+  reviewed_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+
+  indexes {
+    (citizen_id, status) [name: 'idx_procedures_citizen_status']
+    (procedure_type_id, status) [name: 'idx_procedures_type_status']
+    assigned_reviewer_id [name: 'idx_procedures_reviewer']
+  }
+}
+
+Table documents {
+  id uuid [pk]
+  procedure_id uuid [not null, ref: > procedures.id]
+  requirement_id uuid [ref: > procedure_type_requirements.id]
+  document_kind document_kind [not null]
+  file_name varchar [not null]
+  file_url text [not null]
+  mime_type varchar [not null]
+  file_size_bytes bigint [not null]
+  uploaded_by uuid [not null, ref: > users.id]
+  uploaded_at timestamp [not null]
+  is_current boolean [not null, default: true]
+
+  indexes {
+    (procedure_id, document_kind) [name: 'idx_documents_procedure_kind']
+  }
+}
+
+Table observations {
+  id uuid [pk]
+  procedure_id uuid [not null, ref: > procedures.id]
+  created_by uuid [not null, ref: > users.id]
+  comment text [not null]
+  created_at timestamp [not null]
+}
+
+Table status_history {
+  id uuid [pk]
+  procedure_id uuid [not null, ref: > procedures.id]
+  previous_status procedure_status
+  new_status procedure_status [not null]
+  changed_by uuid [not null, ref: > users.id]
+  note text
+  changed_at timestamp [not null]
+
+  indexes {
+    procedure_id [name: 'idx_status_history_procedure']
+  }
+}
+
+Table generated_certificates {
+  id uuid [pk]
+  procedure_id uuid [not null, unique, ref: > procedures.id]
+  certificate_number varchar [not null, unique]
+  file_url text [not null]
+  generated_by uuid [ref: > users.id]
+  generated_at timestamp [not null]
+}

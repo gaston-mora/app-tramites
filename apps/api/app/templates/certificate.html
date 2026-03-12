@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #17324d;
+        margin: 48px;
+      }
+
+      .sheet {
+        border: 2px solid #17324d;
+        padding: 32px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #4a6987;
+      }
+
+      h1 {
+        font-size: 28px;
+        margin: 12px 0 18px;
+      }
+
+      p {
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .meta {
+        margin-top: 24px;
+        font-size: 12px;
+        color: #4a6987;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="eyebrow">Municipalidad | Certificado emitido</div>
+      <h1>Certificado de domicilio</h1>
+      <p>
+        Se certifica que <strong>{{ procedure.applicant_full_name }}</strong>,
+        DNI <strong>{{ procedure.applicant_dni }}</strong>, declaró domicilio en
+        <strong>{{ procedure.address_street }} {{ procedure.address_number }}</strong>,
+        barrio <strong>{{ procedure.neighborhood }}</strong>,
+        ciudad <strong>{{ procedure.city }}</strong>,
+        provincia <strong>{{ procedure.province }}</strong>,
+        código postal <strong>{{ procedure.postal_code }}</strong>.
+      </p>
+      <p>
+        El presente certificado se emite a solicitud de la persona interesada, en el marco del
+        trámite <strong>{{ procedure.id }}</strong>, aprobado por el sistema de gestión digital.
+      </p>
+      <div class="meta">
+        Emitido el {{ issued_at.strftime("%d/%m/%Y %H:%M") }} UTC
+      </div>
+    </div>
+  </body>
+ </html>
